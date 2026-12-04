@@ -13,6 +13,9 @@ public static class AppEnvironment
     public static readonly bool IsDev = false;
 #endif
 
+    /// <summary>Raccourcis globaux actifs ? Coupés en dev (conflit avec l'appli installée), sauf si TOGGLESCREENSAVER_DEV_HOTKEYS=1.</summary>
+    public static bool HotkeysEnabled => !IsDev || Environment.GetEnvironmentVariable("TOGGLESCREENSAVER_DEV_HOTKEYS") == "1";
+
     /// <summary>Suffixe ajouté aux noms partagés (mutex, dossier de réglages) en mode dev.</summary>
     public static string Suffix => IsDev ? "-Dev" : "";
 }

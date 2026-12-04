@@ -48,11 +48,31 @@ public sealed class ScreenController
 
     public event Action? Changed;
 
-    /// <summary>Attend <see cref="ClickDelay"/> (le temps de lâcher la souris), puis éteint.</summary>
+    /// <summary>
+    /// Attend que touches et boutons de souris soient relâchés (3 s au plus : une touche coincée ne
+    /// bloque rien), puis <see cref="ClickDelay"/>, puis éteint. Sans cela, relâcher le raccourci ou
+    /// le clic compterait comme une activité et rallumerait aussitôt les écrans.
+    /// </summary>
     public async Task TurnOffAfterDelayAsync(AppSettings settings)
     {
+        var deadline = DateTime.UtcNow.AddSeconds(3);
+        while (AnyInputDown() && DateTime.UtcNow < deadline)
+            await Task.Delay(30);
+
         await Task.Delay(ClickDelay);
         TurnOff(settings);
+    }
+
+    /// <summary>Une touche ou un bouton de souris est-il enfoncé en ce moment ?</summary>
+    private static bool AnyInputDown()
+    {
+        for (var vk = 0x01; vk <= 0xFE; vk++)
+        {
+            // Bascules (Verr. Maj, Verr. Num, Arrêt défil.) : l'état « enfoncé » est sans rapport avec l'appui physique.
+            if (vk is 0x14 or 0x90 or 0x91) continue;
+            if ((GetAsyncKeyState(vk) & 0x8000) != 0) return true;
+        }
+        return false;
     }
 
     /// <summary>Éteint immédiatement les écrans sélectionnés (tous, sauf ceux exclus dans les réglages).</summary>
@@ -232,6 +252,9 @@ public sealed class ScreenController
 
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]
     private static extern bool EnumDisplayDevicesW(string? device, uint index, ref DISPLAY_DEVICE dd, uint flags);
+
+    [DllImport("user32.dll")]
+    private static extern short GetAsyncKeyState(int vKey);
 
     [DllImport("user32.dll")]
     private static extern bool GetLastInputInfo(ref LASTINPUTINFO info);

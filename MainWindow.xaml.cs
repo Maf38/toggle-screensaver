@@ -141,6 +141,7 @@ public partial class MainWindow : Window
         ScreenOffCheck.IsChecked = settings.ScreenOffEnabled;
 
         HotkeyWarning.Visibility = _app.HotkeyFailed ? Visibility.Visible : Visibility.Collapsed;
+        ScreenOffHotkeyWarning.Visibility = _app.ScreenOffHotkeyFailed ? Visibility.Visible : Visibility.Collapsed;
     }
 
     // ───────── Paramètres ─────────
@@ -159,6 +160,8 @@ public partial class MainWindow : Window
         SelectTime(ScreenOffHourBox, ScreenOffMinuteBox, s.ScreenOffTime);
         HotkeyCheck.IsChecked = s.HotkeyEnabled;
         HotkeyBox.Text = HotkeyManager.Format(s.HotkeyModifiers, s.HotkeyKey);
+        ScreenOffHotkeyCheck.IsChecked = s.ScreenOffHotkeyEnabled;
+        ScreenOffHotkeyBox.Text = HotkeyManager.Format(s.ScreenOffHotkeyModifiers, s.ScreenOffHotkeyKey);
         _loading = false;
     }
 
@@ -188,6 +191,7 @@ public partial class MainWindow : Window
         s.ScreenOffEnabled = ScreenOffCheck.IsChecked == true;
         s.ScreenOffTime = ReadTime(ScreenOffHourBox, ScreenOffMinuteBox, s.ScreenOffTime);
         s.HotkeyEnabled = HotkeyCheck.IsChecked == true;
+        s.ScreenOffHotkeyEnabled = ScreenOffHotkeyCheck.IsChecked == true;
 
         SaveAndApply();
     }
@@ -201,28 +205,48 @@ public partial class MainWindow : Window
 
     private void HotkeyBox_PreviewKeyDown(object sender, KeyEventArgs e)
     {
+        if (!TryCaptureHotkey(e, out var mods, out var vk)) return;
+
+        _app.Settings.HotkeyModifiers = mods;
+        _app.Settings.HotkeyKey = vk;
+        HotkeyBox.Text = HotkeyManager.Format(mods, vk);
+        SaveAndApply();
+    }
+
+    private void ScreenOffHotkeyBox_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (!TryCaptureHotkey(e, out var mods, out var vk)) return;
+
+        _app.Settings.ScreenOffHotkeyModifiers = mods;
+        _app.Settings.ScreenOffHotkeyKey = vk;
+        ScreenOffHotkeyBox.Text = HotkeyManager.Format(mods, vk);
+        SaveAndApply();
+    }
+
+    /// <summary>Lit la combinaison tapée dans un champ de raccourci ; false tant qu'elle n'est pas valide.</summary>
+    private static bool TryCaptureHotkey(KeyEventArgs e, out uint modifiers, out uint virtualKey)
+    {
+        modifiers = 0;
+        virtualKey = 0;
         var key = e.Key == Key.System ? e.SystemKey : e.Key;
 
         // Laisse Tab naviguer ; ignore les touches de modification seules
-        if (key == Key.Tab && Keyboard.Modifiers == ModifierKeys.None) return;
+        if (key == Key.Tab && Keyboard.Modifiers == ModifierKeys.None) return false;
         e.Handled = true;
         if (key is Key.LeftCtrl or Key.RightCtrl or Key.LeftAlt or Key.RightAlt
             or Key.LeftShift or Key.RightShift or Key.LWin or Key.RWin
             or Key.ImeProcessed or Key.None)
-            return;
+            return false;
 
-        var mods = 0u;
         var pressed = Keyboard.Modifiers;
-        if (pressed.HasFlag(ModifierKeys.Control)) mods |= AppSettings.ModControl;
-        if (pressed.HasFlag(ModifierKeys.Alt)) mods |= AppSettings.ModAlt;
-        if (pressed.HasFlag(ModifierKeys.Shift)) mods |= AppSettings.ModShift;
-        if (pressed.HasFlag(ModifierKeys.Windows)) mods |= AppSettings.ModWin;
-        if (mods == 0) return; // un raccourci global sans modificateur gênerait la frappe normale
+        if (pressed.HasFlag(ModifierKeys.Control)) modifiers |= AppSettings.ModControl;
+        if (pressed.HasFlag(ModifierKeys.Alt)) modifiers |= AppSettings.ModAlt;
+        if (pressed.HasFlag(ModifierKeys.Shift)) modifiers |= AppSettings.ModShift;
+        if (pressed.HasFlag(ModifierKeys.Windows)) modifiers |= AppSettings.ModWin;
+        if (modifiers == 0) return false; // un raccourci global sans modificateur gênerait la frappe normale
 
-        _app.Settings.HotkeyModifiers = mods;
-        _app.Settings.HotkeyKey = (uint)KeyInterop.VirtualKeyFromKey(key);
-        HotkeyBox.Text = HotkeyManager.Format(_app.Settings.HotkeyModifiers, _app.Settings.HotkeyKey);
-        SaveAndApply();
+        virtualKey = (uint)KeyInterop.VirtualKeyFromKey(key);
+        return true;
     }
 
     // ───────── Fenêtre / zone de notification ─────────

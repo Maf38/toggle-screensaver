@@ -175,7 +175,7 @@
                     <TextBlock Style="{StaticResource Hint}" Margin="22,6,0,0"
                                Text="Les écrans cochés dans l'onglet Principal s'éteignent ; le PC reste éveillé, les tâches de fond continuent. Ils se rallument au moindre mouvement de souris ou touche."/>
 
-                    <TextBlock Style="{StaticResource SectionTitle}" Text="Raccourci clavier global"/>
+                    <TextBlock Style="{StaticResource SectionTitle}" Text="Raccourcis clavier globaux"/>
                     <CheckBox x:Name="HotkeyCheck"
                               Content="Activer/désactiver la veille avec un raccourci"
                               Click="Setting_Changed"/>
@@ -192,6 +192,22 @@
                                Text="Ce raccourci est déjà utilisé par une autre application. Choisissez-en un autre."/>
                     <TextBlock Style="{StaticResource Hint}" Margin="22,4,0,0"
                                Text="Cliquez dans le champ puis tapez la combinaison (au moins Ctrl, Alt, Maj ou Win + une touche)."/>
+
+                    <CheckBox x:Name="ScreenOffHotkeyCheck"
+                              Content="Éteindre les écrans avec un raccourci"
+                              Margin="0,12,0,3"
+                              Click="Setting_Changed"/>
+                    <TextBox x:Name="ScreenOffHotkeyBox"
+                             Margin="22,6,0,0" Width="200" HorizontalAlignment="Left"
+                             IsReadOnly="True" IsReadOnlyCaretVisible="False"
+                             Padding="4,3" Cursor="Arrow"
+                             ToolTip="Cliquez puis tapez la combinaison voulue"
+                             IsEnabled="{Binding IsChecked, ElementName=ScreenOffHotkeyCheck}"
+                             PreviewKeyDown="ScreenOffHotkeyBox_PreviewKeyDown"/>
+                    <TextBlock x:Name="ScreenOffHotkeyWarning"
+                               Style="{StaticResource Hint}" Margin="22,4,0,0"
+                               Foreground="#C62828" Visibility="Collapsed"
+                               Text="Ce raccourci est déjà utilisé (par une autre application ou par l'autre raccourci). Choisissez-en un autre."/>
 
                     <TextBlock Style="{StaticResource SectionTitle}" Text="Mises à jour"/>
                     <TextBlock x:Name="VersionLabel" FontSize="12"/>

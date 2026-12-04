@@ -40,7 +40,7 @@ L'onglet **Paramètres** enregistre chaque changement immédiatement.
 | Zone de notification | L'application vit dans la zone de notification : plus de bouton dans la barre des tâches, fermer ou réduire la fenêtre la masque. Menu clic droit : basculer, ouvrir, quitter ; double-clic : ouvrir. |
 | Plage horaire | Réactive la veille automatiquement sur une plage (21:30 → 05:30 par défaut, peut passer minuit, pas de 5 min). À la fin de la plage, l'état par défaut est rétabli. Un basculement manuel pendant la plage reste valable jusqu'à la prochaine borne. |
 | Extinction automatique des écrans | Éteint les écrans cochés chaque jour à l'heure choisie (22:00 par défaut, décochée au départ). Se déclenche au franchissement de l'heure : lancer l'application après l'heure, ou reprendre après une veille du PC, n'éteint rien. |
-| Raccourci clavier global | Bascule la veille depuis n'importe où (`Ctrl + Alt + S` par défaut). Un message s'affiche si la combinaison est déjà prise. |
+| Raccourcis clavier globaux | Deux raccourcis, utilisables depuis n'importe où : basculer la veille (`Ctrl + Alt + S` par défaut) et éteindre les écrans (`Maj + F8` par défaut). Un message s'affiche si une combinaison est déjà prise. |
 
 L'onglet **Principal** ne contient que l'essentiel : le bouton de bascule et la case
 « Veille automatique de 21h30 à 05h30 » (la même que la plage horaire ci-dessus). Case décochée,
@@ -49,10 +49,12 @@ sur la plage. Cocher ou décocher la case ne modifie jamais l'état courant (hor
 
 ## Éteindre les écrans
 
-Le bouton **Éteindre les écrans** (onglet Principal, et menu de l'icône de notification) éteint les
-écrans **sans mettre le PC en veille** : les tâches de fond continuent. Ce n'est pas une bascule —
-un court délai (0,5 s) laisse relâcher la souris, car le moindre mouvement ou clic rallume les écrans.
-Ils se rallument ensuite au moindre mouvement de souris ou touche.
+**Éteindre les écrans** éteint les écrans **sans mettre le PC en veille** : les tâches de fond
+continuent. Déclenchable de quatre façons : le bouton de l'onglet Principal, le menu de l'icône de
+notification, le menu du clic droit sur le bouton de la barre des tâches (jump list) et le raccourci
+`Maj + F8`. Ce n'est pas une bascule : l'application attend que touches et boutons de souris soient
+relâchés (3 s au plus), puis 0,5 s, car le moindre mouvement, clic ou relâchement de touche rallume
+les écrans. Ils se rallument ensuite au moindre mouvement de souris ou touche.
 
 - **Tous les écrans cochés** (par défaut) : commande Windows standard `SC_MONITORPOWER`, fiable partout.
 - **Une partie seulement** (sous le bouton, une case par écran ; un écran branché plus tard est coché par défaut) :
