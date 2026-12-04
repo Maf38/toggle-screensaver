@@ -39,6 +39,10 @@ public sealed class AppSettings
     public uint HotkeyModifiers { get; set; } = ModControl | ModAlt;
     public uint HotkeyKey { get; set; } = 0x53; // touche S
 
+    public bool ScreenOffHotkeyEnabled { get; set; } = true;
+    public uint ScreenOffHotkeyModifiers { get; set; } = ModShift;
+    public uint ScreenOffHotkeyKey { get; set; } = 0x77; // touche F8
+
     /// <summary>La plage peut passer minuit (ex. 21:30 → 05:30). Début = fin : plage vide.</summary>
     public bool IsInScheduleWindow(TimeOnly now)
     {
