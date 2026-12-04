@@ -13,6 +13,8 @@ public static class StartupRegistration
 
     public static void Apply(bool enabled)
     {
+        if (AppEnvironment.IsDev) return; // ne jamais toucher à l'entrée de l'appli installée
+
         try
         {
             using var key = Registry.CurrentUser.OpenSubKey(RunKey, writable: true);

@@ -15,7 +15,7 @@ public sealed class AppSettings
 
     private static string FilePath => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-        "ToggleScreensaver", "settings.json");
+        "ToggleScreensaver" + AppEnvironment.Suffix, "settings.json");
 
     /// <summary>État au lancement : true = veille désactivée (écran maintenu allumé).</summary>
     public bool BlockSleepOnStart { get; set; } = true;
@@ -24,6 +24,13 @@ public sealed class AppSettings
     public bool ScheduleEnabled { get; set; } = true;
     public TimeOnly ScheduleStart { get; set; } = new(21, 30);
     public TimeOnly ScheduleEnd { get; set; } = new(5, 30);
+
+    /// <summary>Extinction automatique des écrans (sans veille du PC) à une heure donnée, chaque jour.</summary>
+    public bool ScreenOffEnabled { get; set; }
+    public TimeOnly ScreenOffTime { get; set; } = new(22, 0);
+
+    /// <summary>Écrans à NE PAS éteindre (identifiants). Liste d'exclusion : un nouvel écran est coché par défaut.</summary>
+    public HashSet<string> ExcludedMonitorIds { get; set; } = new();
 
     public bool StartWithWindows { get; set; }
     public bool ShowInTray { get; set; }

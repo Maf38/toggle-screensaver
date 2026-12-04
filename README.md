@@ -39,12 +39,27 @@ L'onglet **Paramètres** enregistre chaque changement immédiatement.
 | Veille désactivée par défaut au lancement | État initial de l'application (activé par défaut). |
 | Zone de notification | L'application vit dans la zone de notification : plus de bouton dans la barre des tâches, fermer ou réduire la fenêtre la masque. Menu clic droit : basculer, ouvrir, quitter ; double-clic : ouvrir. |
 | Plage horaire | Réactive la veille automatiquement sur une plage (21:30 → 05:30 par défaut, peut passer minuit, pas de 5 min). À la fin de la plage, l'état par défaut est rétabli. Un basculement manuel pendant la plage reste valable jusqu'à la prochaine borne. |
+| Extinction automatique des écrans | Éteint les écrans cochés chaque jour à l'heure choisie (22:00 par défaut, décochée au départ). Se déclenche au franchissement de l'heure : lancer l'application après l'heure, ou reprendre après une veille du PC, n'éteint rien. |
 | Raccourci clavier global | Bascule la veille depuis n'importe où (`Ctrl + Alt + S` par défaut). Un message s'affiche si la combinaison est déjà prise. |
 
 L'onglet **Principal** ne contient que l'essentiel : le bouton de bascule et la case
 « Veille automatique de 21h30 à 05h30 » (la même que la plage horaire ci-dessus). Case décochée,
 le bouton pilote la veille toute la journée ; cochée, la veille est réactivée automatiquement
 sur la plage. Cocher ou décocher la case ne modifie jamais l'état courant (hors entrée dans la plage).
+
+## Éteindre les écrans
+
+Le bouton **Éteindre les écrans** (onglet Principal, et menu de l'icône de notification) éteint les
+écrans **sans mettre le PC en veille** : les tâches de fond continuent. Ce n'est pas une bascule —
+un court délai (0,5 s) laisse relâcher la souris, car le moindre mouvement ou clic rallume les écrans.
+Ils se rallument ensuite au moindre mouvement de souris ou touche.
+
+- **Tous les écrans cochés** (par défaut) : commande Windows standard `SC_MONITORPOWER`, fiable partout.
+- **Une partie seulement** (sous le bouton, une case par écran ; un écran branché plus tard est coché par défaut) :
+  commande DDC/CI (code VCP `0xD6`) envoyée écran par écran. Windows ignore alors que l'écran est
+  éteint : l'application le rallume elle-même à la prochaine activité clavier/souris, ou à sa fermeture.
+  Tous les moniteurs ne supportent pas DDC/CI (à activer dans le menu OSD de l'écran) ; sinon, un message l'indique.
+- L'extinction peut aussi être programmée chaque jour à une heure donnée (Paramètres).
 
 L'icône de la fenêtre et de la zone de notification change avec l'état : croissant de lune
 quand la veille est activée, écran avec un soleil quand elle est désactivée (écran toujours allumé).
@@ -91,6 +106,7 @@ automatiques (réservées à une installation via l'installeur).
 | `App.xaml.cs` | Démarrage, instance unique, application des réglages |
 | `SleepController.cs` | Appel P/Invoke `SetThreadExecutionState` et état courant |
 | `SleepScheduler.cs` | Plage horaire de veille automatique |
+| `ScreenController.cs` / `ScreenOffScheduler.cs` | Extinction des écrans (tous ou certains) et son heure programmée |
 | `AppSettings.cs` | Réglages et persistance JSON |
 | `TrayService.cs` / `IconFactory.cs` | Zone de notification et icônes lune/soleil |
 | `HotkeyManager.cs` | Raccourci clavier global |

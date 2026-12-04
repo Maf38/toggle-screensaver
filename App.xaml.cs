@@ -20,18 +20,20 @@ public partial class App : Application
         app.Run();
     }
 
-    private const string MutexName = @"Local\ToggleScreensaver.SingleInstance";
-    private const string ShowEventName = @"Local\ToggleScreensaver.Show";
+    private static readonly string MutexName = @"Local\ToggleScreensaver.SingleInstance" + AppEnvironment.Suffix;
+    private static readonly string ShowEventName = @"Local\ToggleScreensaver.Show" + AppEnvironment.Suffix;
 
     private Mutex? _mutex;
     private EventWaitHandle? _showEvent;
     private TrayService? _tray;
     private HotkeyManager? _hotkey;
     private SleepScheduler? _scheduler;
+    private ScreenOffScheduler? _screenOffScheduler;
     private MainWindow? _window;
 
     public AppSettings Settings { get; private set; } = new();
     public SleepController Sleep { get; } = new();
+    public ScreenController Screens { get; } = new();
     public UpdateService Updates { get; } = new();
 
     /// <summary>Le raccourci demandé est déjà utilisé par une autre application.</summary>
@@ -60,6 +62,7 @@ public partial class App : Application
 
         Settings = AppSettings.Load();
         _scheduler = new SleepScheduler(Settings, Sleep);
+        _screenOffScheduler = new ScreenOffScheduler(Settings, Screens);
         _tray = new TrayService(this);
         _hotkey = new HotkeyManager();
         _hotkey.Pressed += Sleep.Toggle;
@@ -68,6 +71,7 @@ public partial class App : Application
 
         ApplySettings(); // évalue aussi la plage horaire → état initial de la veille
         _scheduler.Start();
+        _screenOffScheduler.Start();
         Updates.Start();
 
         var launchedAtLogon = e.Args.Contains(StartupRegistration.StartupArg);
@@ -88,7 +92,8 @@ public partial class App : Application
 
         StartupRegistration.Apply(Settings.StartWithWindows);
 
-        if (Settings.HotkeyEnabled)
+        // En dev, le raccourci reste à l'appli installée (sinon conflit permanent).
+        if (Settings.HotkeyEnabled && !AppEnvironment.IsDev)
             HotkeyFailed = !_hotkey.Register(Settings.HotkeyModifiers, Settings.HotkeyKey);
         else
         {
@@ -117,6 +122,7 @@ public partial class App : Application
     protected override void OnExit(ExitEventArgs e)
     {
         Sleep.Release(); // toujours rétablir l'état normal à la fermeture
+        Screens.Release(); // et rallumer les écrans éteints individuellement
         _hotkey?.Dispose();
         _tray?.Dispose();
         _mutex?.Dispose();
