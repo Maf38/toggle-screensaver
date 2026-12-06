@@ -2,7 +2,7 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Toggle Screensaver"
-        Width="360" Height="540"
+        Width="360" Height="640"
         ResizeMode="CanMinimize"
         WindowStartupLocation="CenterScreen">
 
@@ -63,8 +63,8 @@
 
         <!-- ───────── Principal ───────── -->
         <TabItem Header="Principal">
-            <Grid Background="#F0F0F0">
-                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Background="#F0F0F0">
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,12">
 
                     <!-- Image marmotte endormie -->
                     <Image x:Name="SleepImage"
@@ -92,8 +92,33 @@
                               HorizontalAlignment="Center"
                               Margin="0,16,0,0"
                               Click="AutoSleepCheck_Click"/>
+
+                    <Separator Margin="0,18,0,0"/>
+
+                    <!-- Extinction des écrans (action ponctuelle, le PC reste éveillé) -->
+                    <Button x:Name="ScreenOffBtn"
+                            Style="{StaticResource ToggleButton}"
+                            Content="Éteindre les écrans"
+                            Background="#455A64"
+                            Margin="0,18,0,0"
+                            Width="200"
+                            Click="ScreenOffBtn_Click"/>
+
+                    <!-- Un écran par case (remplie dynamiquement), tous cochés par défaut -->
+                    <StackPanel x:Name="ScreensPanel" Margin="0,10,0,0" HorizontalAlignment="Center"/>
+
+                    <TextBlock x:Name="ScreenStatusLabel"
+                               Style="{StaticResource Hint}"
+                               Margin="0,4,0,0" MaxWidth="300"
+                               HorizontalAlignment="Center"
+                               Foreground="#C62828" Visibility="Collapsed"/>
+
+                    <CheckBox x:Name="ScreenOffAutoCheck"
+                              HorizontalAlignment="Center"
+                              Margin="0,12,0,0"
+                              Click="ScreenOffAutoCheck_Click"/>
                 </StackPanel>
-            </Grid>
+            </ScrollViewer>
         </TabItem>
 
         <!-- ───────── Paramètres ───────── -->
@@ -136,7 +161,39 @@
                     <TextBlock Style="{StaticResource Hint}" Margin="22,6,0,0"
                                Text="Pendant la plage (qui peut passer minuit), la veille est réactivée ; ensuite l'état par défaut revient."/>
 
-                    <TextBlock Style="{StaticResource SectionTitle}" Text="Raccourci clavier global"/>
+                    <TextBlock Style="{StaticResource SectionTitle}" Text="Extinction automatique des écrans"/>
+                    <CheckBox x:Name="ScreenOffCheck"
+                              Content="Éteindre les écrans chaque jour à cette heure"
+                              Click="Setting_Changed"/>
+                    <StackPanel Orientation="Horizontal" Margin="22,6,0,0"
+                                IsEnabled="{Binding IsChecked, ElementName=ScreenOffCheck}">
+                        <TextBlock Text="À" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <ComboBox x:Name="ScreenOffHourBox" Style="{StaticResource TimePart}" SelectionChanged="Setting_Changed"/>
+                        <TextBlock Text=":" VerticalAlignment="Center" Margin="4,0"/>
+                        <ComboBox x:Name="ScreenOffMinuteBox" Style="{StaticResource TimePart}" SelectionChanged="Setting_Changed"/>
+                    </StackPanel>
+                    <TextBlock Style="{StaticResource Hint}" Margin="22,6,0,0"
+                               Text="Les écrans cochés dans l'onglet Principal s'éteignent ; le PC reste éveillé, les tâches de fond continuent. Ils se rallument au moindre mouvement de souris ou touche."/>
+
+                    <TextBlock Style="{StaticResource SectionTitle}" Text="Compte à rebours avant extinction"/>
+                    <CheckBox x:Name="CountdownCheck"
+                              Content="Afficher un compte à rebours sur les écrans avant de les éteindre"
+                              Click="Setting_Changed"/>
+                    <StackPanel Orientation="Horizontal" Margin="22,6,0,0"
+                                IsEnabled="{Binding IsChecked, ElementName=CountdownCheck}">
+                        <TextBlock Text="Durée" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <ComboBox x:Name="CountdownSecondsBox" Style="{StaticResource TimePart}" SelectionChanged="Setting_Changed"/>
+                        <TextBlock Text="s" VerticalAlignment="Center" Margin="4,0,0,0"/>
+                        <TextBlock Text="Couleur" VerticalAlignment="Center" Margin="18,0,8,0"/>
+                        <Border x:Name="CountdownColorSwatch" Width="22" Height="22" CornerRadius="4"
+                                BorderBrush="#888" BorderThickness="1" VerticalAlignment="Center"/>
+                        <Button Content="Choisir…" Padding="10,3" Margin="8,0,0,0"
+                                Click="CountdownColorBtn_Click"/>
+                    </StackPanel>
+                    <TextBlock Style="{StaticResource Hint}" Margin="22,6,0,0"
+                               Text="Le décompte s'affiche en gros sur chaque écran visé (bouton, raccourci ou heure programmée) : un clic dessus annule l'extinction. Décoché, les écrans s'éteignent aussitôt."/>
+
+                    <TextBlock Style="{StaticResource SectionTitle}" Text="Raccourcis clavier globaux"/>
                     <CheckBox x:Name="HotkeyCheck"
                               Content="Activer/désactiver la veille avec un raccourci"
                               Click="Setting_Changed"/>
@@ -153,6 +210,22 @@
                                Text="Ce raccourci est déjà utilisé par une autre application. Choisissez-en un autre."/>
                     <TextBlock Style="{StaticResource Hint}" Margin="22,4,0,0"
                                Text="Cliquez dans le champ puis tapez la combinaison (au moins Ctrl, Alt, Maj ou Win + une touche)."/>
+
+                    <CheckBox x:Name="ScreenOffHotkeyCheck"
+                              Content="Éteindre les écrans avec un raccourci"
+                              Margin="0,12,0,3"
+                              Click="Setting_Changed"/>
+                    <TextBox x:Name="ScreenOffHotkeyBox"
+                             Margin="22,6,0,0" Width="200" HorizontalAlignment="Left"
+                             IsReadOnly="True" IsReadOnlyCaretVisible="False"
+                             Padding="4,3" Cursor="Arrow"
+                             ToolTip="Cliquez puis tapez la combinaison voulue"
+                             IsEnabled="{Binding IsChecked, ElementName=ScreenOffHotkeyCheck}"
+                             PreviewKeyDown="ScreenOffHotkeyBox_PreviewKeyDown"/>
+                    <TextBlock x:Name="ScreenOffHotkeyWarning"
+                               Style="{StaticResource Hint}" Margin="22,4,0,0"
+                               Foreground="#C62828" Visibility="Collapsed"
+                               Text="Ce raccourci est déjà utilisé (par une autre application ou par l'autre raccourci). Choisissez-en un autre."/>
 
                     <TextBlock Style="{StaticResource SectionTitle}" Text="Mises à jour"/>
                     <TextBlock x:Name="VersionLabel" FontSize="12"/>

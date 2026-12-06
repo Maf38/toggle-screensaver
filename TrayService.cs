@@ -16,6 +16,9 @@ public sealed class TrayService : IDisposable
         _toggleItem = new Forms.ToolStripMenuItem("", null, (_, _) => _sleep.Toggle());
         var menu = new Forms.ContextMenuStrip();
         menu.Items.Add(_toggleItem);
+        // Le délai évite que le relâchement du clic ne rallume aussitôt les écrans.
+        menu.Items.Add(new Forms.ToolStripMenuItem("Éteindre les écrans", null,
+            async (_, _) => await app.Screens.TurnOffAfterDelayAsync(app.Settings)));
         menu.Items.Add(new Forms.ToolStripMenuItem("Ouvrir", null, (_, _) => app.ShowMainWindow()));
         menu.Items.Add(new Forms.ToolStripSeparator());
         menu.Items.Add(new Forms.ToolStripMenuItem("Quitter", null, (_, _) => app.Quit()));

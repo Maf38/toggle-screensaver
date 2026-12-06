@@ -15,7 +15,7 @@ public sealed class AppSettings
 
     private static string FilePath => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-        "ToggleScreensaver", "settings.json");
+        "ToggleScreensaver" + AppEnvironment.Suffix, "settings.json");
 
     /// <summary>État au lancement : true = veille désactivée (écran maintenu allumé).</summary>
     public bool BlockSleepOnStart { get; set; } = true;
@@ -25,12 +25,30 @@ public sealed class AppSettings
     public TimeOnly ScheduleStart { get; set; } = new(21, 30);
     public TimeOnly ScheduleEnd { get; set; } = new(5, 30);
 
+    /// <summary>Extinction automatique des écrans (sans veille du PC) à une heure donnée, chaque jour.</summary>
+    public bool ScreenOffEnabled { get; set; }
+    public TimeOnly ScreenOffTime { get; set; } = new(22, 0);
+
+    /// <summary>Compte à rebours affiché (et annulable d'un clic) avant d'éteindre les écrans.</summary>
+    public bool CountdownEnabled { get; set; } = true;
+    public const int CountdownMinSeconds = 1, CountdownMaxSeconds = 30;
+    public int CountdownSeconds { get; set; } = 5;
+    public const string DefaultCountdownColor = "#1F51FF"; // bleu électrique
+    public string CountdownColor { get; set; } = DefaultCountdownColor;
+
+    /// <summary>Écrans à NE PAS éteindre (identifiants). Liste d'exclusion : un nouvel écran est coché par défaut.</summary>
+    public HashSet<string> ExcludedMonitorIds { get; set; } = new();
+
     public bool StartWithWindows { get; set; }
     public bool ShowInTray { get; set; }
 
     public bool HotkeyEnabled { get; set; } = true;
     public uint HotkeyModifiers { get; set; } = ModControl | ModAlt;
     public uint HotkeyKey { get; set; } = 0x53; // touche S
+
+    public bool ScreenOffHotkeyEnabled { get; set; } = true;
+    public uint ScreenOffHotkeyModifiers { get; set; } = ModShift;
+    public uint ScreenOffHotkeyKey { get; set; } = 0x77; // touche F8
 
     /// <summary>La plage peut passer minuit (ex. 21:30 → 05:30). Début = fin : plage vide.</summary>
     public bool IsInScheduleWindow(TimeOnly now)
