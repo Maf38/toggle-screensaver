@@ -4,7 +4,7 @@ using System.Windows.Threading;
 namespace ToggleScreensaver;
 
 /// <summary>Un écran branché, tel que Windows le décrit à l'instant de l'énumération.</summary>
-public sealed record MonitorInfo(string Id, string Name, bool IsPrimary, int Left, int Width, int Height, IntPtr Handle)
+public sealed record MonitorInfo(string Id, string Name, bool IsPrimary, int Left, int Top, int Width, int Height, IntPtr Handle)
 {
     public string Label => $"{Name} — {Width}×{Height}{(IsPrimary ? " (principal)" : "")}";
 }
@@ -38,6 +38,7 @@ public sealed class ScreenController
 
     private readonly DispatcherTimer _wakeTimer = new() { Interval = TimeSpan.FromMilliseconds(250) };
     private readonly List<string> _ddcOff = new();
+    private CancellationTokenSource? _countdownCts;
     private DateTime _graceUntil;
     private uint _inputBaseline;
 
@@ -55,13 +56,77 @@ public sealed class ScreenController
     /// </summary>
     public async Task TurnOffAfterDelayAsync(AppSettings settings)
     {
+        // Relancer l'extinction (même raccourci, même menu) pendant le compte à rebours l'annule.
+        if (_countdownCts is not null)
+        {
+            _countdownCts.Cancel();
+            return;
+        }
+
         var deadline = DateTime.UtcNow.AddSeconds(3);
         while (AnyInputDown() && DateTime.UtcNow < deadline)
             await Task.Delay(30);
 
         await Task.Delay(ClickDelay);
+        await TurnOffWithCountdownAsync(settings);
+    }
+
+    /// <summary>
+    /// Affiche le compte à rebours sur les écrans visés (s'il est activé dans les réglages), puis éteint ;
+    /// un clic sur le compte à rebours annule. Sans compte à rebours : extinction immédiate.
+    /// </summary>
+    public async Task TurnOffWithCountdownAsync(AppSettings settings)
+    {
+        if (_countdownCts is not null) return; // déjà en cours
+
+        if (settings.CountdownEnabled)
+        {
+            var targets = GetTargets(GetMonitors(), settings);
+            if (targets.Count > 0 && !await RunCountdownAsync(settings, targets))
+                return; // annulé
+        }
         TurnOff(settings);
     }
+
+    /// <summary>Un voile par écran visé ; renvoie false si l'utilisateur a annulé.</summary>
+    private async Task<bool> RunCountdownAsync(AppSettings settings, List<MonitorInfo> targets)
+    {
+        var seconds = Math.Clamp(settings.CountdownSeconds, AppSettings.CountdownMinSeconds, AppSettings.CountdownMaxSeconds);
+        var cts = new CancellationTokenSource();
+        _countdownCts = cts;
+        var windows = new List<CountdownWindow>();
+        try
+        {
+            foreach (var m in targets)
+                windows.Add(new CountdownWindow(m, settings.CountdownColor, cts.Cancel));
+
+            for (var n = seconds; n >= 0; n--)
+            {
+                foreach (var w in windows)
+                {
+                    w.SetNumber(n);
+                    if (!w.IsVisible) w.Show();
+                }
+                // Le 0 reste affiché un court instant seulement : les écrans s'éteignent juste après.
+                await Task.Delay(n == 0 ? 400 : 1000, cts.Token);
+            }
+            return true;
+        }
+        catch (OperationCanceledException)
+        {
+            return false;
+        }
+        finally
+        {
+            foreach (var w in windows) w.Close();
+            _countdownCts = null;
+            cts.Dispose();
+        }
+    }
+
+    /// <summary>Écrans à éteindre : tous, sauf ceux exclus dans les réglages.</summary>
+    private static List<MonitorInfo> GetTargets(List<MonitorInfo> all, AppSettings settings) =>
+        all.Where(m => !settings.ExcludedMonitorIds.Contains(m.Id)).ToList();
 
     /// <summary>Une touche ou un bouton de souris est-il enfoncé en ce moment ?</summary>
     private static bool AnyInputDown()
@@ -79,7 +144,7 @@ public sealed class ScreenController
     public void TurnOff(AppSettings settings)
     {
         var all = GetMonitors();
-        var targets = all.Where(m => !settings.ExcludedMonitorIds.Contains(m.Id)).ToList();
+        var targets = GetTargets(all, settings);
 
         if (targets.Count == 0)
         {
@@ -196,7 +261,7 @@ public sealed class ScreenController
             var model = hasDevice && dd.DeviceString.Length > 0 ? dd.DeviceString : "Écran";
             var name = number.Length > 0 ? $"{number} · {model}" : model;
             result.Add(new MonitorInfo(id, name, (mi.dwFlags & 1) != 0,
-                mi.rcMonitor.left, mi.rcMonitor.right - mi.rcMonitor.left, mi.rcMonitor.bottom - mi.rcMonitor.top, hMonitor));
+                mi.rcMonitor.left, mi.rcMonitor.top, mi.rcMonitor.right - mi.rcMonitor.left, mi.rcMonitor.bottom - mi.rcMonitor.top, hMonitor));
             return true;
         }, IntPtr.Zero);
 
