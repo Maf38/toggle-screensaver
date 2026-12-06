@@ -39,6 +39,6 @@ public sealed class ScreenOffScheduler
 
         var time = _settings.ScreenOffTime.ToTimeSpan();
         var crossed = new[] { previous.Date + time, now.Date + time }.Any(t => t > previous && t <= now);
-        if (crossed) _screens.TurnOff(_settings);
+        if (crossed) _ = _screens.TurnOffWithCountdownAsync(_settings); // compte à rebours annulable si activé
     }
 }

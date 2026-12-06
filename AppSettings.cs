@@ -29,6 +29,13 @@ public sealed class AppSettings
     public bool ScreenOffEnabled { get; set; }
     public TimeOnly ScreenOffTime { get; set; } = new(22, 0);
 
+    /// <summary>Compte à rebours affiché (et annulable d'un clic) avant d'éteindre les écrans.</summary>
+    public bool CountdownEnabled { get; set; } = true;
+    public const int CountdownMinSeconds = 1, CountdownMaxSeconds = 30;
+    public int CountdownSeconds { get; set; } = 5;
+    public const string DefaultCountdownColor = "#1F51FF"; // bleu électrique
+    public string CountdownColor { get; set; } = DefaultCountdownColor;
+
     /// <summary>Écrans à NE PAS éteindre (identifiants). Liste d'exclusion : un nouvel écran est coché par défaut.</summary>
     public HashSet<string> ExcludedMonitorIds { get; set; } = new();
 

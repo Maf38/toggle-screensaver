@@ -40,6 +40,7 @@ L'onglet **Paramètres** enregistre chaque changement immédiatement.
 | Zone de notification | L'application vit dans la zone de notification : plus de bouton dans la barre des tâches, fermer ou réduire la fenêtre la masque. Menu clic droit : basculer, ouvrir, quitter ; double-clic : ouvrir. |
 | Plage horaire | Réactive la veille automatiquement sur une plage (21:30 → 05:30 par défaut, peut passer minuit, pas de 5 min). À la fin de la plage, l'état par défaut est rétabli. Un basculement manuel pendant la plage reste valable jusqu'à la prochaine borne. |
 | Extinction automatique des écrans | Éteint les écrans cochés chaque jour à l'heure choisie (22:00 par défaut, décochée au départ). Se déclenche au franchissement de l'heure : lancer l'application après l'heure, ou reprendre après une veille du PC, n'éteint rien. |
+| Compte à rebours avant extinction | Activé par défaut, 5 s (1 à 30 s), couleur bleu électrique (sélecteur de couleur Windows). Voir « Éteindre les écrans ». Décoché : extinction immédiate, comme avant. |
 | Raccourcis clavier globaux | Deux raccourcis, utilisables depuis n'importe où : basculer la veille (`Ctrl + Alt + S` par défaut) et éteindre les écrans (`Maj + F8` par défaut). Un message s'affiche si une combinaison est déjà prise. |
 
 L'onglet **Principal** ne contient que l'essentiel : le bouton de bascule et la case
@@ -62,6 +63,10 @@ les écrans. Ils se rallument ensuite au moindre mouvement de souris ou touche.
   éteint : l'application le rallume elle-même à la prochaine activité clavier/souris, ou à sa fermeture.
   Tous les moniteurs ne supportent pas DDC/CI (à activer dans le menu OSD de l'écran) ; sinon, un message l'indique.
 - L'extinction peut aussi être programmée chaque jour à une heure donnée (Paramètres).
+- **Compte à rebours** (désactivable dans les Paramètres) : avant d'éteindre, un gros décompte
+  translucide (5, 4, 3, 2, 1, 0 par défaut) s'affiche sur chaque écran visé, quel que soit le déclencheur
+  (bouton, raccourci, jump list ou heure programmée). **Un clic dessus annule l'extinction**, de même que
+  relancer l'extinction (raccourci, menu) pendant le décompte. Durée et couleur se règlent dans les Paramètres.
 
 L'icône de la fenêtre et de la zone de notification change avec l'état : croissant de lune
 quand la veille est activée, écran avec un soleil quand elle est désactivée (écran toujours allumé).
@@ -109,6 +114,7 @@ automatiques (réservées à une installation via l'installeur).
 | `SleepController.cs` | Appel P/Invoke `SetThreadExecutionState` et état courant |
 | `SleepScheduler.cs` | Plage horaire de veille automatique |
 | `ScreenController.cs` / `ScreenOffScheduler.cs` | Extinction des écrans (tous ou certains) et son heure programmée |
+| `CountdownWindow.xaml(.cs)` | Voile de compte à rebours sur un écran (un clic = annulation) |
 | `AppSettings.cs` | Réglages et persistance JSON |
 | `TrayService.cs` / `IconFactory.cs` | Zone de notification et icônes lune/soleil |
 | `HotkeyManager.cs` | Raccourci clavier global |

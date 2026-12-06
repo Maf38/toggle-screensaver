@@ -20,6 +20,9 @@ public partial class MainWindow : Window
         foreach (var box in new[] { StartMinuteBox, EndMinuteBox, ScreenOffMinuteBox })
             for (var m = 0; m < 60; m += 5) box.Items.Add(m.ToString("00"));
 
+        for (var s = AppSettings.CountdownMinSeconds; s <= AppSettings.CountdownMaxSeconds; s++)
+            CountdownSecondsBox.Items.Add(s.ToString());
+
         LoadSettings();
         _app.Sleep.Changed += UpdateUI;
         _app.Screens.Changed += UpdateScreenStatus;
@@ -158,6 +161,10 @@ public partial class MainWindow : Window
         SelectTime(EndHourBox, EndMinuteBox, s.ScheduleEnd);
         ScreenOffCheck.IsChecked = s.ScreenOffEnabled;
         SelectTime(ScreenOffHourBox, ScreenOffMinuteBox, s.ScreenOffTime);
+        CountdownCheck.IsChecked = s.CountdownEnabled;
+        CountdownSecondsBox.SelectedIndex =
+            Math.Clamp(s.CountdownSeconds, AppSettings.CountdownMinSeconds, AppSettings.CountdownMaxSeconds) - AppSettings.CountdownMinSeconds;
+        CountdownColorSwatch.Background = new SolidColorBrush(CountdownWindow.ParseColor(s.CountdownColor));
         HotkeyCheck.IsChecked = s.HotkeyEnabled;
         HotkeyBox.Text = HotkeyManager.Format(s.HotkeyModifiers, s.HotkeyKey);
         ScreenOffHotkeyCheck.IsChecked = s.ScreenOffHotkeyEnabled;
@@ -190,9 +197,29 @@ public partial class MainWindow : Window
         s.ScheduleEnd = ReadTime(EndHourBox, EndMinuteBox, s.ScheduleEnd);
         s.ScreenOffEnabled = ScreenOffCheck.IsChecked == true;
         s.ScreenOffTime = ReadTime(ScreenOffHourBox, ScreenOffMinuteBox, s.ScreenOffTime);
+        s.CountdownEnabled = CountdownCheck.IsChecked == true;
+        if (CountdownSecondsBox.SelectedIndex >= 0)
+            s.CountdownSeconds = CountdownSecondsBox.SelectedIndex + AppSettings.CountdownMinSeconds;
         s.HotkeyEnabled = HotkeyCheck.IsChecked == true;
         s.ScreenOffHotkeyEnabled = ScreenOffHotkeyCheck.IsChecked == true;
 
+        SaveAndApply();
+    }
+
+    /// <summary>Sélecteur de couleur standard de Windows (WinForms, déjà référencé pour l'icône de notification).</summary>
+    private void CountdownColorBtn_Click(object sender, RoutedEventArgs e)
+    {
+        var current = CountdownWindow.ParseColor(_app.Settings.CountdownColor);
+        using var dialog = new System.Windows.Forms.ColorDialog
+        {
+            FullOpen = true,
+            Color = System.Drawing.Color.FromArgb(current.R, current.G, current.B),
+        };
+        if (dialog.ShowDialog() != System.Windows.Forms.DialogResult.OK) return;
+
+        var picked = Color.FromRgb(dialog.Color.R, dialog.Color.G, dialog.Color.B);
+        _app.Settings.CountdownColor = picked.ToString().Remove(1, 2); // #FFRRGGBB → #RRGGBB
+        CountdownColorSwatch.Background = new SolidColorBrush(picked);
         SaveAndApply();
     }
 

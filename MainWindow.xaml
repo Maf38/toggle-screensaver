@@ -175,6 +175,24 @@
                     <TextBlock Style="{StaticResource Hint}" Margin="22,6,0,0"
                                Text="Les écrans cochés dans l'onglet Principal s'éteignent ; le PC reste éveillé, les tâches de fond continuent. Ils se rallument au moindre mouvement de souris ou touche."/>
 
+                    <TextBlock Style="{StaticResource SectionTitle}" Text="Compte à rebours avant extinction"/>
+                    <CheckBox x:Name="CountdownCheck"
+                              Content="Afficher un compte à rebours sur les écrans avant de les éteindre"
+                              Click="Setting_Changed"/>
+                    <StackPanel Orientation="Horizontal" Margin="22,6,0,0"
+                                IsEnabled="{Binding IsChecked, ElementName=CountdownCheck}">
+                        <TextBlock Text="Durée" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <ComboBox x:Name="CountdownSecondsBox" Style="{StaticResource TimePart}" SelectionChanged="Setting_Changed"/>
+                        <TextBlock Text="s" VerticalAlignment="Center" Margin="4,0,0,0"/>
+                        <TextBlock Text="Couleur" VerticalAlignment="Center" Margin="18,0,8,0"/>
+                        <Border x:Name="CountdownColorSwatch" Width="22" Height="22" CornerRadius="4"
+                                BorderBrush="#888" BorderThickness="1" VerticalAlignment="Center"/>
+                        <Button Content="Choisir…" Padding="10,3" Margin="8,0,0,0"
+                                Click="CountdownColorBtn_Click"/>
+                    </StackPanel>
+                    <TextBlock Style="{StaticResource Hint}" Margin="22,6,0,0"
+                               Text="Le décompte s'affiche en gros sur chaque écran visé (bouton, raccourci ou heure programmée) : un clic dessus annule l'extinction. Décoché, les écrans s'éteignent aussitôt."/>
+
                     <TextBlock Style="{StaticResource SectionTitle}" Text="Raccourcis clavier globaux"/>
                     <CheckBox x:Name="HotkeyCheck"
                               Content="Activer/désactiver la veille avec un raccourci"
