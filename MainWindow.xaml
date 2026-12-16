@@ -175,6 +175,38 @@
                     <TextBlock Style="{StaticResource Hint}" Margin="22,6,0,0"
                                Text="Les écrans cochés dans l'onglet Principal s'éteignent ; le PC reste éveillé, les tâches de fond continuent. Ils se rallument au moindre mouvement de souris ou touche."/>
 
+                    <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                        <CheckBox x:Name="ForceSleepCheck" VerticalAlignment="Center"
+                                  Content="Mettre le PC en veille si Windows ne le fait pas après l'extinction des écrans"
+                                  Click="Setting_Changed"/>
+                        <!-- Pastille « i » : l'explication complète tient dans l'infobulle (pas dans le texte, trop long). -->
+                        <Border Width="16" Height="16" CornerRadius="8" Margin="8,0,0,0" Background="#2D7FF9"
+                                VerticalAlignment="Center" Cursor="Help"
+                                ToolTipService.InitialShowDelay="150" ToolTipService.ShowDuration="120000">
+                            <TextBlock Text="i" Foreground="White" FontWeight="Bold" FontSize="11"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            <Border.ToolTip>
+                                <StackPanel MaxWidth="460">
+                                    <TextBlock FontWeight="SemiBold" Margin="0,0,0,6" TextWrapping="Wrap"
+                                               Text="Pourquoi cette option existe"/>
+                                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,6"
+                                               Text="Constat : après une extinction des écrans faite par l'application (bouton, raccourci ou heure programmée), Windows ne met parfois plus le PC en veille de lui-même, même quand rien ne l'en empêche. Le PC restait allumé toute la nuit, écrans éteints."/>
+                                    <TextBlock FontWeight="SemiBold" Margin="0,0,0,2" Text="Ce que fait l'application"/>
+                                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,6"
+                                               Text="Elle laisse d'abord Windows agir. Si la veille est autorisée (plage horaire ou blocage levé), que les écrans ont été éteints par l'application, que personne n'a touché au PC depuis, et que le délai de veille de Windows est dépassé de plus d'une minute, elle déclenche elle-même la veille. Chaque décision est notée dans %APPDATA%\ToggleScreensaver\sleep-assist.log."/>
+                                    <TextBlock FontWeight="SemiBold" Margin="0,0,0,2" Text="Pourquoi c'est une rustine"/>
+                                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,6"
+                                               Text="Windows ne dort pas tant qu'un programme demande de rester éveillé (téléchargement, analyse de disque, sauvegarde, lecture audio ou micro actif…). Lister ces demandes (powercfg /requests) exige les droits administrateur, que l'application n'a pas. Elle ne vérifie donc que les flux audio, que Windows compte aussi, et ignore les autres blocages : elle peut mettre en veille un PC qui aurait légitimement dû rester éveillé."/>
+                                    <TextBlock FontWeight="SemiBold" Margin="0,0,0,2" Text="Quand la décocher"/>
+                                    <TextBlock TextWrapping="Wrap"
+                                               Text="Si une tâche de fond doit continuer pendant que les écrans sont éteints (copie, rendu, téléchargement…). Windows applique alors seul ses règles (powercfg classique). L'option ne joue que si les écrans ont été éteints par l'application : sinon, rien ne change."/>
+                                </StackPanel>
+                            </Border.ToolTip>
+                        </Border>
+                    </StackPanel>
+                    <TextBlock Style="{StaticResource Hint}" Margin="22,2,0,0"
+                               Text="Uniquement après une extinction des écrans par l'application. Passez la souris sur (i) pour le détail."/>
+
                     <TextBlock Style="{StaticResource SectionTitle}" Text="Compte à rebours avant extinction"/>
                     <CheckBox x:Name="CountdownCheck"
                               Content="Afficher un compte à rebours sur les écrans avant de les éteindre"

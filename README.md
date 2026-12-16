@@ -40,6 +40,7 @@ L'onglet **Paramètres** enregistre chaque changement immédiatement.
 | Zone de notification | L'application vit dans la zone de notification : plus de bouton dans la barre des tâches, fermer ou réduire la fenêtre la masque. Menu clic droit : basculer, ouvrir, quitter ; double-clic : ouvrir. |
 | Plage horaire | Réactive la veille automatiquement sur une plage (21:30 → 05:30 par défaut, peut passer minuit, pas de 5 min). À la fin de la plage, l'état par défaut est rétabli. Un basculement manuel pendant la plage reste valable jusqu'à la prochaine borne. |
 | Extinction automatique des écrans | Éteint les écrans cochés chaque jour à l'heure choisie (22:00 par défaut, décochée au départ). Se déclenche au franchissement de l'heure : lancer l'application après l'heure, ou reprendre après une veille du PC, n'éteint rien. |
+| Mettre le PC en veille si Windows ne le fait pas | Activé par défaut. Contournement : après une extinction des écrans faite par l'application, Windows ne met parfois plus le PC en veille de lui-même. Si la veille est autorisée, que personne n'a touché au PC et que le délai de veille de Windows est dépassé d'une minute, l'application déclenche la veille (`SetSuspendState`), sauf flux audio actif. Les autres blocages (téléchargement, analyse de disque…) ne sont pas visibles sans droits administrateur et sont ignorés : décocher l'option si une tâche de fond doit continuer. Décisions journalisées dans `%APPDATA%\ToggleScreensaver\sleep-assist.log` ; explication complète dans l'infobulle (i) des Paramètres. |
 | Compte à rebours avant extinction | Activé par défaut, 5 s (1 à 30 s), couleur bleu électrique (sélecteur de couleur Windows). Voir « Éteindre les écrans ». Décoché : extinction immédiate, comme avant. |
 | Raccourcis clavier globaux | Deux raccourcis, utilisables depuis n'importe où : basculer la veille (`Ctrl + Alt + S` par défaut) et éteindre les écrans (`Maj + F8` par défaut). Un message s'affiche si une combinaison est déjà prise. |
 
@@ -114,6 +115,7 @@ automatiques (réservées à une installation via l'installeur).
 | `SleepController.cs` | Appel P/Invoke `SetThreadExecutionState` et état courant |
 | `SleepScheduler.cs` | Plage horaire de veille automatique |
 | `ScreenController.cs` / `ScreenOffScheduler.cs` | Extinction des écrans (tous ou certains) et son heure programmée |
+| `SleepAssist.cs` / `AudioActivity.cs` | Veille forcée après une extinction des écrans par l'appli (contournement) et détection des flux audio actifs |
 | `CountdownWindow.xaml(.cs)` | Voile de compte à rebours sur un écran (un clic = annulation) |
 | `AppSettings.cs` | Réglages et persistance JSON |
 | `TrayService.cs` / `IconFactory.cs` | Zone de notification et icônes lune/soleil |
