@@ -29,6 +29,13 @@ public sealed class AppSettings
     public bool ScreenOffEnabled { get; set; }
     public TimeOnly ScreenOffTime { get; set; } = new(22, 0);
 
+    /// <summary>
+    /// Contournement : quand les écrans ont été éteints par l'application, Windows ne met parfois plus le PC en veille de
+    /// lui-même. Si la veille est autorisée et que le PC est resté inactif plus longtemps que son délai de veille, l'application
+    /// déclenche alors la veille (sauf flux audio actif). Décoché : Windows applique seul ses règles.
+    /// </summary>
+    public bool ForceSleepAfterScreenOff { get; set; } = true;
+
     /// <summary>Compte à rebours affiché (et annulable d'un clic) avant d'éteindre les écrans.</summary>
     public bool CountdownEnabled { get; set; } = true;
     public const int CountdownMinSeconds = 1, CountdownMaxSeconds = 30;

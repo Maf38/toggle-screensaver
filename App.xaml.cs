@@ -36,6 +36,7 @@ public partial class App : Application
     private HotkeyManager? _screenOffHotkey;
     private SleepScheduler? _scheduler;
     private ScreenOffScheduler? _screenOffScheduler;
+    private SleepAssist? _sleepAssist;
     private MainWindow? _window;
 
     public AppSettings Settings { get; private set; } = new();
@@ -74,6 +75,7 @@ public partial class App : Application
         Settings = AppSettings.Load();
         _scheduler = new SleepScheduler(Settings, Sleep);
         _screenOffScheduler = new ScreenOffScheduler(Settings, Screens);
+        _sleepAssist = new SleepAssist(Settings, Screens, Sleep);
         _tray = new TrayService(this);
         _hotkey = new HotkeyManager();
         _hotkey.Pressed += Sleep.Toggle;
@@ -86,6 +88,7 @@ public partial class App : Application
         ApplySettings(); // évalue aussi la plage horaire → état initial de la veille
         _scheduler.Start();
         _screenOffScheduler.Start();
+        _sleepAssist.Start();
         Updates.Start();
 
         BuildJumpList();
