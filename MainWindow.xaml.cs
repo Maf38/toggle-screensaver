@@ -161,6 +161,7 @@ public partial class MainWindow : Window
         SelectTime(EndHourBox, EndMinuteBox, s.ScheduleEnd);
         ScreenOffCheck.IsChecked = s.ScreenOffEnabled;
         SelectTime(ScreenOffHourBox, ScreenOffMinuteBox, s.ScreenOffTime);
+        ForceSleepCheck.IsChecked = s.ForceSleepAfterScreenOff;
         CountdownCheck.IsChecked = s.CountdownEnabled;
         CountdownSecondsBox.SelectedIndex =
             Math.Clamp(s.CountdownSeconds, AppSettings.CountdownMinSeconds, AppSettings.CountdownMaxSeconds) - AppSettings.CountdownMinSeconds;
@@ -197,6 +198,7 @@ public partial class MainWindow : Window
         s.ScheduleEnd = ReadTime(EndHourBox, EndMinuteBox, s.ScheduleEnd);
         s.ScreenOffEnabled = ScreenOffCheck.IsChecked == true;
         s.ScreenOffTime = ReadTime(ScreenOffHourBox, ScreenOffMinuteBox, s.ScreenOffTime);
+        s.ForceSleepAfterScreenOff = ForceSleepCheck.IsChecked == true;
         s.CountdownEnabled = CountdownCheck.IsChecked == true;
         if (CountdownSecondsBox.SelectedIndex >= 0)
             s.CountdownSeconds = CountdownSecondsBox.SelectedIndex + AppSettings.CountdownMinSeconds;

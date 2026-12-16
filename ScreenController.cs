@@ -42,6 +42,24 @@ public sealed class ScreenController
     private DateTime _graceUntil;
     private uint _inputBaseline;
 
+    private bool _forcedOff;
+    private uint _inputAtOff;
+
+    /// <summary>
+    /// Vrai tant que les écrans sont éteints par <c>SC_MONITORPOWER</c> (tous les écrans) et que personne n'a touché
+    /// au PC depuis. Dans cet état, Windows ne met parfois plus le PC en veille de lui-même (voir <see cref="SleepAssist"/>).
+    /// </summary>
+    public bool ForcedOffActive
+    {
+        get
+        {
+            if (_forcedOff && LastInputTick() != _inputAtOff) _forcedOff = false; // activité : Windows a rallumé les écrans
+            return _forcedOff;
+        }
+    }
+
+    public void ClearForcedOff() => _forcedOff = false;
+
     public ScreenController() => _wakeTimer.Tick += (_, _) => CheckWake();
 
     /// <summary>Message sur le dernier échec (vide si tout s'est bien passé). Déclenche <see cref="Changed"/>.</summary>
@@ -156,6 +174,8 @@ public sealed class ScreenController
         {
             // PostMessage : ne bloque pas l'interface si une fenêtre ne répond pas.
             PostMessage(HWND_BROADCAST, WM_SYSCOMMAND, (IntPtr)SC_MONITORPOWER, (IntPtr)MONITOR_OFF);
+            _forcedOff = true;
+            _inputAtOff = LastInputTick();
             SetStatus("");
             return;
         }
